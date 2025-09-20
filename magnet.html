@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Metal Detection System | Indian Army</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --army-green: #1e3a28;
+            --army-dark: #0d1f15;
+            --army-gold: #d4af37;
+            --army-crimson: #990000;
+            --army-sand: #c2b280;
+            --army-light: #e0dbbf;
+            --accent-blue: #0066cc;
+            --accent-orange: #ff8c00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--army-light);
+            background: linear-gradient(135deg, var(--army-dark), var(--army-green));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .detector-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(13, 31, 21, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--army-gold);
+            backdrop-filter: blur(10px);
+        }
+
+        .detector-header {
+            background: linear-gradient(135deg, var(--army-green), var(--army-dark));
+            color: var(--army-gold);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--army-gold);
+        }
+
+        .detector-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detector-title i {
+            font-size: 1.5rem;
+            color: var(--army-gold);
+        }
+
+        .detector-title h2 {
+            font-weight: 700;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .detector-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00cc00;
+            box-shadow: 0 0 10px #00cc00;
+        }
+
+        .detector-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .control-panel {
+            width: 300px;
+            background: rgba(30, 58, 40, 0.7);
+            border-right: 1px solid var(--army-gold);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: overlay;
+
+        }
+
+        .panel-section {
+            background: rgba(13, 31, 21, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            color: var(--army-gold);
+            font-size: 1rem;
+        }
+
+        .range-control {
+            margin-bottom: 15px;
+        }
+
+        .range-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .range-slider {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--army-gold);
+            cursor: pointer;
+            border: 2px solid var(--army-dark);
+        }
+
+        .detection-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, var(--army-green), var(--army-dark));
+            border: 1px solid var(--army-gold);
+            color: var(--army-light);
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover,
+        .option-btn.active {
+            background: linear-gradient(135deg, var(--army-gold), var(--army-crimson));
+            color: white;
+        }
+
+        .option-btn i {
+            font-size: 1.2rem;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--army-gold), var(--army-crimson));
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, var(--army-crimson), var(--army-gold));
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        .scanning-btn {
+            background: linear-gradient(135deg, var(--army-crimson), #cc0000);
+            animation: pulse 2s infinite;
+        }
+
+        .visualization-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="%230d1f15" width="200" height="200"/><path fill="%231e3a28" d="M0 0L200 200M200 0L0 200" stroke-width="0.5"/></svg>');
+            background-size: cover;
+        }
+
+        .radar-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radar-sweep {
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(30, 58, 40, 0.5), rgba(13, 31, 21, 0.8));
+            border: 2px solid var(--army-gold);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sweep-arm {
+            position: absolute;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--army-gold));
+            top: 50%;
+            left: 50%;
+            transform-origin: left center;
+            animation: sweep 4s infinite linear;
+        }
+
+        @keyframes sweep {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .detection-results {
+            height: 200px;
+            background: rgba(30, 58, 40, 0.7);
+            border-top: 1px solid var(--army-gold);
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .results-title {
+            color: var(--army-gold);
+            font-weight: 600;
+        }
+
+        .results-count {
+            color: var(--army-light);
+            font-size: 0.9rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .detected-item {
+            background: rgba(13, 31, 21, 0.5);
+            border: 1px solid var(--army-gold);
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: var(--army-gold);
+        }
+
+        .item-type {
+            font-weight: 600;
+        }
+
+        .item-distance {
+            color: var(--army-light);
+        }
+
+        .item-details {
+            color: var(--army-light);
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .item-visual {
+            height: 60px;
+            background: rgba(30, 58, 40, 0.7);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: auto;
+            overflow: hidden;
+        }
+
+        .object-visual {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .object-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--army-crimson);
+            transform: translate(-50%, -50%);
+            animation: glow 2s infinite alternate;
+            box-shadow: 0 0 10px var(--army-crimson);
+            cursor: pointer;
+        }
+
+        .object-marker:hover::after {
+            content: attr(data-type);
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(13, 31, 21, 0.9);
+            border: 1px solid var(--army-gold);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            color: var(--army-gold);
+        }
+
+        @keyframes glow {
+            from {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+
+        .detection-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(13, 31, 21, 0.8);
+            border: 1px solid var(--army-gold);
+            border-radius: 8px;
+            padding: 10px;
+            color: var(--army-light);
+            font-size: 0.9rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .info-label {
+            color: var(--army-gold);
+        }
+
+        .signal-strength {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .signal-bar {
+            width: 5px;
+            height: 15px;
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 2px;
+        }
+
+        .signal-bar.active {
+            background: var(--army-gold);
+        }
+
+        .calibration-notice {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(153, 0, 0, 0.7);
+            border: 1px solid var(--army-gold);
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--army-crimson), #cc0000);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(153, 0, 0, 0.5);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.5s ease;
+        }
+
+        .alert-notification.show {
+            transform: translateX(0);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .filter-select {
+            flex: 1;
+            padding: 5px;
+            background: rgba(13, 31, 21, 0.7);
+            border: 1px solid var(--army-gold);
+            border-radius: 5px;
+            color: var(--army-light);
+            outline: none;
+            WIDTH: 20%;
+
+        }
+
+        .sensor-status {
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(30, 58, 40, 0.5);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .sensor-active {
+            color: #00cc00;
+            border: 1px solid #00cc00;
+        }
+
+        .sensor-inactive {
+            color: #cc0000;
+            border: 1px solid #cc0000;
+        }
+
+        /* Scrollbar styling */
+        .detection-results::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .detection-results::-webkit-scrollbar-track {
+            background: rgba(30, 58, 40, 0.5);
+        }
+
+        .detection-results::-webkit-scrollbar-thumb {
+            background: var(--army-gold);
+            border-radius: 3px;
+        }
+
+        @media (max-width: 900px) {
+            .detector-body {
+                flex-direction: column;
+            }
+
+            .control-panel {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--army-gold);
+            }
+
+            .detector-container {
+                height: auto;
+                max-height: 90vh;
+            }
+
+            .radar-sweep {
+                width: 200px;
+                height: 200px;
+            }
+
+            .radar-container {
+                flex: 1;
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            .detector-title h2 {
+                font-weight: 700;
+                font-size: 1.1rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+
+            }
+        }
+
+        @media (max-width: 425px) {
+            .radar-container {
+                flex: 1;
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: right;
+            }
+
+            .detector-title h2 {
+                font-weight: 700;
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="detector-container">
+        <div class="detector-header">
+            <div class="detector-title">
+                <i class="fas fa-magnet"></i>
+                <h2>Advanced Metal Detection System</h2>
+            </div>
+            <div class="detector-status">
+                <div class="status-indicator"></div>
+                <span>STEALTH MODE ACTIVE</span>
+            </div>
+        </div>
+
+        <div class="detector-body">
+            <div class="control-panel">
+                <div class="panel-section">
+                    <div class="section-title">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>DETECTION RANGE</span>
+                    </div>
+
+                    <div class="range-control">
+                        <div class="range-label">
+                            <span>Detection Radius</span>
+                            <span id="rangeValue">1 km</span>
+                        </div>
+                        <input type="range" class="range-slider" id="rangeSlider" min="0.1" max="10" step="0.1"
+                            value="1">
+                    </div>
+
+                    <div class="range-control">
+                        <div class="range-label">
+                            <span>Sensitivity</span>
+                            <span id="sensitivityValue">Medium</span>
+                        </div>
+                        <input type="range" class="range-slider" id="sensitivitySlider" min="1" max="3" step="1"
+                            value="2">
+                    </div>
+
+                    <div class="signal-strength" id="signalStrength">
+                        <div class="signal-bar" id="bar1"></div>
+                        <div class="signal-bar" id="bar2"></div>
+                        <div class="signal-bar" id="bar3"></div>
+                        <div class="signal-bar" id="bar4"></div>
+                        <div class="signal-bar" id="bar5"></div>
+                        <span>Signal Strength</span>
+                    </div>
+
+                    <div class="sensor-status" id="sensorStatus">
+                        Magnetometer: Checking...
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="section-title">
+                        <i class="fas fa-cog"></i>
+                        <span>DETECTION MODE</span>
+                    </div>
+
+                    <div class="detection-options">
+                        <div class="option-btn active" data-mode="standard">
+                            <i class="fas fa-search"></i>
+                            <span>Standard</span>
+                        </div>
+                        <div class="option-btn" data-mode="deep">
+                            <i class="fas fa-digging"></i>
+                            <span>Deep Scan</span>
+                        </div>
+                        <div class="option-btn" data-mode="stealth">
+                            <i class="fas fa-user-secret"></i>
+                            <span>Stealth</span>
+                        </div>
+                        <div class="option-btn" data-mode="precision">
+                            <i class="fas fa-bullseye"></i>
+                            <span>Precision</span>
+                        </div>
+                    </div>
+
+                    <div class="filter-controls">
+                        <select class="filter-select" id="sizeFilter">
+                            <option value="all">All Sizes</option>
+                            <option value="small">Small Objects</option>
+                            <option value="medium">Medium Objects</option>
+                            <option value="large">Large Objects</option>
+                        </select>
+
+                        <select class="filter-select" id="typeFilter">
+                            <option value="all">All Types</option>
+                            <option value="weapon">Weapons</option>
+                            <option value="vehicle">Vehicles</option>
+                            <option value="electronic">Electronics</option>
+                            <option value="other">Other Objects</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="section-title">
+                        <i class="fas fa-bell"></i>
+                        <span>ALERT SETTINGS</span>
+                    </div>
+
+                    <div class="range-control">
+                        <div class="range-label">
+                            <span>Alert Distance</span>
+                            <span id="alertDistanceValue">100m</span>
+                        </div>
+                        <input type="range" class="range-slider" id="alertDistanceSlider" min="10" max="500" step="10"
+                            value="100">
+                    </div>
+
+                    <div class="detection-options">
+                        <div class="option-btn active" data-alert="all">
+                            <i class="fas fa-bell"></i>
+                            <span>All Objects</span>
+                        </div>
+                        <div class="option-btn" data-alert="large">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Large Only</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="action-btn" id="scanBtn">
+                    <i class="fas fa-satellite-dish"></i>
+                    INITIATE SCAN
+                </button>
+
+                <button class="action-btn" id="refreshBtn"
+                    style="background: linear-gradient(135deg, var(--accent-blue), #0044cc);">
+                    <i class="fas fa-sync-alt"></i>
+                    REFRESH DETECTION
+                </button>
+
+                <button class="action-btn" id="calibrateBtn"
+                    style="background: linear-gradient(135deg, #33aa33, #227722);">
+                    <i class="fas fa-compass"></i>
+                    CALIBRATE SENSORS
+                </button>
+            </div>
+
+            <div class="visualization-panel">
+                <div class="radar-container" id="radarContainer">
+                    <div class="detection-info">
+                        <div class="info-item">
+                            <span class="info-label">Status:</span>
+                            <span id="detectionStatus">Ready</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Range:</span>
+                            <span id="currentRange">1.0 km</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Objects:</span>
+                            <span id="objectsCount">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Interference:</span>
+                            <span id="interferenceLevel">Low</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Magnetic Field:</span>
+                            <span id="magneticFieldValue">0.00 µT</span>
+                        </div>
+                    </div>
+
+                    <div class="radar-sweep">
+                        <div class="sweep-arm"></div>
+                        <!-- Object markers will be added here dynamically -->
+                    </div>
+
+                    <div class="calibration-notice" id="calibrationNotice">
+                        <i class="fas fa-tools"></i> Calibrating sensors for accurate detection...
+                    </div>
+                </div>
+
+                <div class="detection-results">
+                    <div class="results-header">
+                        <div class="results-title">DETECTED OBJECTS</div>
+                        <div class="results-count">TOTAL: <span id="totalObjects">0</span></div>
+                    </div>
+
+                    <div class="results-grid" id="resultsGrid">
+                        <!-- Detected items will be added here dynamically -->
+                        <div class="detected-item">
+                            <div class="item-header">
+                                <div class="item-type">No objects detected</div>
+                                <div class="item-distance">-</div>
+                            </div>
+                            <div class="item-details">
+                                Adjust sensitivity or range to detect objects
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert-notification" id="alertNotification">
+        <i class="fas fa-exclamation-circle"></i>
+        <div>
+            <div id="alertTitle">METAL OBJECT DETECTED</div>
+            <div id="alertDetails" style="font-size: 0.8rem;">Object approaching your location</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const rangeSlider = document.getElementById('rangeSlider');
+            const rangeValue = document.getElementById('rangeValue');
+            const sensitivitySlider = document.getElementById('sensitivitySlider');
+            const sensitivityValue = document.getElementById('sensitivityValue');
+            const alertDistanceSlider = document.getElementById('alertDistanceSlider');
+            const alertDistanceValue = document.getElementById('alertDistanceValue');
+            const scanBtn = document.getElementById('scanBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const calibrateBtn = document.getElementById('calibrateBtn');
+            const radarContainer = document.getElementById('radarContainer');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const totalObjects = document.getElementById('totalObjects');
+            const objectsCount = document.getElementById('objectsCount');
+            const currentRange = document.getElementById('currentRange');
+            const detectionStatus = document.getElementById('detectionStatus');
+            const interferenceLevel = document.getElementById('interferenceLevel');
+            const calibrationNotice = document.getElementById('calibrationNotice');
+            const alertNotification = document.getElementById('alertNotification');
+            const alertTitle = document.getElementById('alertTitle');
+            const alertDetails = document.getElementById('alertDetails');
+            const sizeFilter = document.getElementById('sizeFilter');
+            const typeFilter = document.getElementById('typeFilter');
+            const sensorStatus = document.getElementById('sensorStatus');
+            const magneticFieldValue = document.getElementById('magneticFieldValue');
+            const signalBars = [
+                document.getElementById('bar1'),
+                document.getElementById('bar2'),
+                document.getElementById('bar3'),
+                document.getElementById('bar4'),
+                document.getElementById('bar5')
+            ];
+
+            const optionButtons = document.querySelectorAll('.option-btn');
+
+            let detectionMode = 'standard';
+            let filterMode = 'all';
+            let alertMode = 'all';
+            let isScanning = false;
+            let isCalibrated = true;
+            let detectedObjects = [];
+            let interference = 0.1;
+            let alertDistance = 100;
+            let alertTimeout = null;
+            let magnetometer = null;
+            let magneticFieldStrength = 0;
+            let hasRealSensor = false;
+
+            // Sensitivity labels
+            const sensitivityLabels = {
+                1: 'Low',
+                2: 'Medium',
+                3: 'High'
+            };
+
+            // Object database with visual representations
+            const objectDatabase = [
+                { type: 'Assault Rifle', category: 'weapon', size: 'small', metal: 'Steel', svg: '🔫', mass: '3.5kg' },
+                { type: 'Pistol', category: 'weapon', size: 'small', metal: 'Steel', svg: '🔫', mass: '0.9kg' },
+                { type: 'Combat Knife', category: 'weapon', size: 'small', metal: 'Steel', svg: '🔪', mass: '0.4kg' },
+                { type: 'Armored Vehicle', category: 'vehicle', size: 'large', metal: 'Steel', svg: '🚙', mass: '8500kg' },
+                { type: 'Military Truck', category: 'vehicle', size: 'large', metal: 'Steel', svg: '🚛', mass: '12000kg' },
+                { type: 'Tank', category: 'vehicle', size: 'large', metal: 'Steel', svg: '🚜', mass: '45000kg' },
+                { type: 'Communication Device', category: 'electronic', size: 'medium', metal: 'Various', svg: '📱', mass: '0.8kg' },
+                { type: 'Drone', category: 'electronic', size: 'medium', metal: 'Aluminum', svg: '🚁', mass: '2.5kg' },
+                { type: 'Radio Equipment', category: 'electronic', size: 'medium', metal: 'Various', svg: '📻', mass: '5.2kg' },
+                { type: 'Ammunition Crate', category: 'other', size: 'medium', metal: 'Steel', svg: '📦', mass: '15.0kg' },
+                { type: 'Helmet', category: 'other', size: 'small', metal: 'Kevlar/Steel', svg: '⛑️', mass: '1.4kg' },
+                { type: 'Bulletproof Vest', category: 'other', size: 'medium', metal: 'Kevlar/Ceramic', svg: '🦺', mass: '3.8kg' },
+                { type: 'Grenade', category: 'weapon', size: 'small', metal: 'Steel', svg: '🧨', mass: '0.4kg' },
+                { type: 'Mortar', category: 'weapon', size: 'medium', metal: 'Steel', svg: '💣', mass: '15.0kg' },
+                { type: 'Satellite Phone', category: 'electronic', size: 'small', metal: 'Various', svg: '📞', mass: '0.6kg' },
+                { type: 'Binoculars', category: 'other', size: 'small', metal: 'Aluminum', svg: '👀', mass: '0.7kg' },
+                { type: 'Medical Kit', category: 'other', size: 'medium', metal: 'Various', svg: '💊', mass: '3.2kg' }
+            ];
+
+            // Initialize magnetometer if available
+            function initMagnetometer() {
+                if ("Magnetometer" in window) {
+                    try {
+                        magnetometer = new Magnetometer({ frequency: 10 });
+
+                        magnetometer.addEventListener("reading", () => {
+                            magneticFieldStrength = Math.sqrt(
+                                magnetometer.x * magnetometer.x +
+                                magnetometer.y * magnetometer.y +
+                                magnetometer.z * magnetometer.z
+                            );
+
+                            magneticFieldValue.textContent = `${magneticFieldStrength.toFixed(2)} µT`;
+
+                            // Adjust detection based on real magnetic field
+                            if (magneticFieldStrength > 80) {
+                                // Metal detected nearby - enhance simulation
+                                if (!isScanning && detectedObjects.length === 0) {
+                                    performScan();
+                                }
+                            }
+                        });
+
+                        magnetometer.addEventListener("error", event => {
+                            sensorStatus.textContent = "Magnetometer Error";
+                            sensorStatus.className = "sensor-status sensor-inactive";
+                            console.error("Magnetometer error:", event.error);
+                        });
+
+                        magnetometer.start();
+                        sensorStatus.textContent = "Magnetometer: Active";
+                        sensorStatus.className = "sensor-status sensor-active";
+                        hasRealSensor = true;
+                    } catch (error) {
+                        sensorStatus.textContent = "Magnetometer: Not Available";
+                        sensorStatus.className = "sensor-status sensor-inactive";
+                        console.error("Magnetometer initialization error:", error);
+                    }
+                } else {
+                    sensorStatus.textContent = "Magnetometer: Not Supported";
+                    sensorStatus.className = "sensor-status sensor-inactive";
+                }
+            }
+
+            // Initialize options buttons
+            optionButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const parentSection = this.closest('.panel-section');
+                    const siblings = parentSection.querySelectorAll('.option-btn');
+
+                    siblings.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    if (this.parentElement.classList.contains('detection-options')) {
+                        if (parentSection.querySelector('.section-title span').textContent === 'DETECTION MODE') {
+                            detectionMode = this.dataset.mode;
+                        } else if (parentSection.querySelector('.section-title span').textContent === 'ALERT SETTINGS') {
+                            alertMode = this.dataset.alert;
+                        }
+                    }
+                });
+            });
+
+            // Update range value display
+            rangeSlider.addEventListener('input', function () {
+                const value = parseFloat(this.value);
+                rangeValue.textContent = value.toFixed(1) + ' km';
+                currentRange.textContent = value.toFixed(1) + ' km';
+                updateSignalStrength();
+            });
+
+            // Update sensitivity value display
+            sensitivitySlider.addEventListener('input', function () {
+                sensitivityValue.textContent = sensitivityLabels[this.value];
+                updateSignalStrength();
+            });
+
+            // Update alert distance value display
+            alertDistanceSlider.addEventListener('input', function () {
+                alertDistance = parseInt(this.value);
+                alertDistanceValue.textContent = alertDistance + 'm';
+            });
+
+            // Update signal strength visualization
+            function updateSignalStrength() {
+                const range = parseFloat(rangeSlider.value);
+                const sensitivity = parseInt(sensitivitySlider.value);
+
+                // Calculate signal strength based on range and sensitivity
+                let strength = Math.min(5, Math.floor((range / 10 * 3) + (sensitivity / 3 * 2)));
+
+                // Enhance with real sensor data if available
+                if (hasRealSensor && magneticFieldStrength > 50) {
+                    strength = Math.min(5, strength + Math.floor((magneticFieldStrength - 50) / 15));
+                }
+
+                // Update signal bars
+                signalBars.forEach((bar, index) => {
+                    if (index < strength) {
+                        bar.classList.add('active');
+                    } else {
+                        bar.classList.remove('active');
+                    }
+                });
+            }
+
+            // Start calibration process
+            calibrateBtn.addEventListener('click', function () {
+                calibrationNotice.style.display = 'block';
+                detectionStatus.textContent = 'Calibrating';
+                detectionStatus.style.color = '#ff8c00';
+
+                // Simulate calibration process
+                setTimeout(() => {
+                    isCalibrated = true;
+                    interference = Math.random() * 0.2;
+                    interferenceLevel.textContent = interference < 0.1 ? 'Low' :
+                        interference < 0.15 ? 'Medium' : 'High';
+
+                    calibrationNotice.style.display = 'none';
+                    detectionStatus.textContent = 'Calibration Complete';
+                    detectionStatus.style.color = '#00cc00';
+
+                    setTimeout(() => {
+                        detectionStatus.textContent = 'Ready';
+                        detectionStatus.style.color = '#e0dbbf';
+                    }, 2000);
+                }, 3000);
+            });
+
+            // Start scanning process
+            scanBtn.addEventListener('click', function () {
+                if (isScanning) return;
+                performScan();
+            });
+
+            // Refresh detection
+            refreshBtn.addEventListener('click', function () {
+                if (isScanning) return;
+                performScan();
+            });
+
+            // Perform the scan
+            function performScan() {
+                isScanning = true;
+                scanBtn.classList.add('scanning-btn');
+                scanBtn.innerHTML = '<i class="fas fa-sync fa-spin"></i> SCANNING...';
+                detectionStatus.textContent = 'Scanning';
+                detectionStatus.style.color = '#ff8c00';
+
+                // Clear previous results
+                clearDetectionResults();
+
+                const range = parseFloat(rangeSlider.value);
+                const sensitivity = parseInt(sensitivitySlider.value);
+
+                // Simulate scanning process
+                simulateScanning(range, sensitivity);
+            }
+
+            // Function to simulate scanning
+            function simulateScanning(range, sensitivity) {
+                // Calculate object count based on range, sensitivity and interference
+                let baseCount = 10 + (range * 3) + (sensitivity * 4);
+
+                // Enhance detection if real sensor detects metal
+                if (hasRealSensor && magneticFieldStrength > 60) {
+                    baseCount += Math.floor((magneticFieldStrength - 50) / 5);
+                }
+
+                const objectCount = Math.floor(baseCount * (1 - interference));
+
+                // Create progress animation
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    if (progress >= 100) {
+                        clearInterval(progressInterval);
+                        completeScan(objectCount, range, sensitivity);
+                    }
+                }, 100);
+            }
+
+            // Complete the scanning process
+            function completeScan(objectCount, range, sensitivity) {
+                detectedObjects = generateRealisticObjects(objectCount, range, sensitivity);
+
+                // Update UI with results
+                updateResultsUI(detectedObjects);
+
+                // Add objects to radar visualization
+                addObjectsToRadar(detectedObjects);
+
+                // Check for alert conditions
+                checkForAlerts(detectedObjects);
+
+                // Update status
+                detectionStatus.textContent = 'Scan Complete';
+                detectionStatus.style.color = '#00cc00';
+
+                // Reset scan button
+                isScanning = false;
+                scanBtn.classList.remove('scanning-btn');
+                scanBtn.innerHTML = '<i class="fas fa-satellite-dish"></i> INITIATE SCAN';
+            }
+
+            // Generate realistic metal objects based on environment
+            function generateRealisticObjects(count, range, sensitivity) {
+                const objects = [];
+
+                for (let i = 0; i < count; i++) {
+                    const distance = (Math.random() * range * 1000).toFixed(0);
+                    const sizeValue = Math.random();
+                    let sizeCategory = 'medium';
+
+                    if (sizeValue < 0.4) sizeCategory = 'small';
+                    if (sizeValue > 0.7) sizeCategory = 'large';
+
+                    // Get a random object from the database
+                    const suitableObjects = objectDatabase.filter(obj => obj.size === sizeCategory);
+                    const randomObject = suitableObjects[Math.floor(Math.random() * suitableObjects.length)];
+
+                    // Add some randomness based on interference
+                    const detectionChance = Math.random();
+                    if (detectionChance > interference && randomObject) {
+                        objects.push({
+                            id: i + 1,
+                            type: randomObject.type,
+                            category: randomObject.category,
+                            size: randomObject.size,
+                            metal: randomObject.metal,
+                            mass: randomObject.mass,
+                            distance: distance,
+                            svg: randomObject.svg,
+                            x: Math.random() * 80 + 10,
+                            y: Math.random() * 80 + 10
+                        });
+                    }
+                }
+
+                // Apply filters
+                return applyFilters(objects);
+            }
+
+            // Apply filters based on selection
+            function applyFilters(objects) {
+                let filteredObjects = objects;
+
+                // Apply size filter
+                if (sizeFilter.value !== 'all') {
+                    filteredObjects = filteredObjects.filter(obj => obj.size === sizeFilter.value);
+                }
+
+                // Apply type filter
+                if (typeFilter.value !== 'all') {
+                    filteredObjects = filteredObjects.filter(obj => obj.category === typeFilter.value);
+                }
+
+                return filteredObjects;
+            }
+
+            // Check for objects that should trigger alerts
+            function checkForAlerts(objects) {
+                // Clear any existing alert timeout
+                if (alertTimeout) {
+                    clearTimeout(alertTimeout);
+                }
+
+                // Find objects within alert distance
+                const alertObjects = objects.filter(obj => parseInt(obj.distance) <= alertDistance);
+
+                // Filter based on alert mode
+                const relevantAlerts = alertMode === 'large' ?
+                    alertObjects.filter(obj => obj.size === 'large') : alertObjects;
+
+                // Show alert if needed
+                if (relevantAlerts.length > 0) {
+                    showAlert(relevantAlerts);
+                }
+            }
+
+            // Show alert notification
+            function showAlert(objects) {
+                const object = objects[0];
+                alertTitle.textContent = `${object.type.toUpperCase()} DETECTED`;
+                alertDetails.textContent = `${object.distance}m away - ${object.size.toUpperCase()} ${object.metal} OBJECT`;
+
+                alertNotification.classList.add('show');
+
+                // Auto-hide after 5 seconds
+                alertTimeout = setTimeout(() => {
+                    alertNotification.classList.remove('show');
+                }, 5000);
+            }
+
+            // Update results UI
+            function updateResultsUI(objects) {
+                resultsGrid.innerHTML = '';
+                totalObjects.textContent = objects.length;
+                objectsCount.textContent = objects.length;
+
+                if (objects.length === 0) {
+                    const noObjectsItem = document.createElement('div');
+                    noObjectsItem.className = 'detected-item';
+                    noObjectsItem.innerHTML = `
+                        <div class="item-header">
+                            <div class="item-type">No objects detected</div>
+                            <div class="item-distance">-</div>
+                        </div>
+                        <div class="item-details">
+                            Try increasing sensitivity or check calibration
+                        </div>
+                    `;
+                    resultsGrid.appendChild(noObjectsItem);
+                    return;
+                }
+
+                objects.forEach(obj => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'detected-item';
+
+                    itemElement.innerHTML = `
+                        <div class="item-header">
+                            <div class="item-type">${obj.type}</div>
+                            <div class="item-distance">${obj.distance}m</div>
+                        </div>
+                        <div class="item-details">
+                            <div>Metal: ${obj.metal}</div>
+                            <div>Size: ${obj.size}</div>
+                            <div>Mass: ${obj.mass}</div>
+                        </div>
+                        <div class="item-visual">
+                            <span class="object-visual" style="font-size: 32px;">${obj.svg}</span>
+                        </div>
+                    `;
+
+                    resultsGrid.appendChild(itemElement);
+                });
+            }
+
+            // Add objects to radar visualization
+            function addObjectsToRadar(objects) {
+                // Clear previous objects
+                const existingMarkers = document.querySelectorAll('.object-marker');
+                existingMarkers.forEach(marker => marker.remove());
+
+                // Add new objects
+                objects.forEach(obj => {
+                    const marker = document.createElement('div');
+                    marker.className = 'object-marker';
+                    marker.style.left = `${obj.x}%`;
+                    marker.style.top = `${obj.y}%`;
+                    marker.style.width = `${obj.size === 'small' ? 15 : obj.size === 'medium' ? 20 : 25}px`;
+                    marker.style.height = `${obj.size === 'small' ? 15 : obj.size === 'medium' ? 20 : 25}px`;
+                    marker.setAttribute('data-type', obj.type);
+
+                    radarContainer.querySelector('.radar-sweep').appendChild(marker);
+                });
+            }
+
+            // Clear detection results
+            function clearDetectionResults() {
+                resultsGrid.innerHTML = '';
+                totalObjects.textContent = '0';
+                objectsCount.textContent = '0';
+
+                const markers = document.querySelectorAll('.object-marker');
+                markers.forEach(marker => marker.remove());
+            }
+
+            // Initialize signal strength
+            updateSignalStrength();
+
+            // Initialize interference level
+            interferenceLevel.textContent = interference < 0.1 ? 'Low' :
+                interference < 0.15 ? 'Medium' : 'High';
+
+            // Add event listeners for filters
+            sizeFilter.addEventListener('change', function () {
+                if (detectedObjects.length > 0) {
+                    const filteredObjects = applyFilters(detectedObjects);
+                    updateResultsUI(filteredObjects);
+                    addObjectsToRadar(filteredObjects);
+                }
+            });
+
+            typeFilter.addEventListener('change', function () {
+                if (detectedObjects.length > 0) {
+                    const filteredObjects = applyFilters(detectedObjects);
+                    updateResultsUI(filteredObjects);
+                    addObjectsToRadar(filteredObjects);
+                }
+            });
+
+            // Initialize magnetometer
+            initMagnetometer();
+
+            // Update signal strength periodically to reflect real sensor data
+            setInterval(updateSignalStrength, 1000);
+
+            // Simulate an initial scan after a short delay
+            setTimeout(() => {
+                if (!isScanning) {
+                    performScan();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>
